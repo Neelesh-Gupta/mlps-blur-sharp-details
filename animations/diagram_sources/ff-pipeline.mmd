@@ -1,0 +1,45 @@
+flowchart TB
+  subgraph IMG["Image fit (cell 5)"]
+    direction LR
+    A["(x, y) coordinates<br/>shape (N, 2)"]
+    B["γ(v) =<br/>[cos 2πBv,<br/>sin 2πBv]<br/>B: 128 × 2<br/>B_ij ~ N(0, σ²)<br/>sampled once,<br/>never trained"]
+    C["MLP<br/>4 × (Linear 128 + ReLU)<br/>+ Linear 1"]
+    D["brightness<br/>shape (N, 1)"]
+    A ==> B
+    B == "(N, 256)" ==> C
+    C --> D
+    A -. "raw baseline: skip γ" .-> C
+  end
+
+  subgraph PINN["Multi-scale PINN (cell 8)"]
+    direction LR
+    P0["x<br/>shape (N, 1)"]
+    P1["γ_σ1(x)<br/>σ1 = 1, 64 features"]
+    P2["γ_σ2(x)<br/>σ2 = 20, 64 features"]
+    P3["concat<br/>shape (N, 256)"]
+    P4["MLP<br/>4 × (Linear 64 + tanh)<br/>+ Linear 1"]
+    P5["u(x)"]
+    P6["autograd<br/>u′′(x)"]
+    P7["loss<br/>mean (u′′ − f)² / mean f²<br/>+ 10 · boundary²"]
+    P0 --> P2
+    P0 --> P1
+    P2 -- "(N, 128)" --> P3
+    P1 -- "(N, 128)" --> P3
+    P3 --> P4 --> P5 --> P6 --> P7
+  end
+
+  IMG ~~~ PINN
+
+  classDef input fill:#d3f9d8,stroke:#2f9e44,color:#1a1a1a
+  classDef ff fill:#fff4e6,stroke:#e67700,color:#1a1a1a
+  classDef process fill:#e5dbff,stroke:#5f3dc4,color:#1a1a1a
+  classDef output fill:#c5f6fa,stroke:#0c8599,color:#1a1a1a
+  classDef loss fill:#ffe3e3,stroke:#c92a2a,color:#1a1a1a
+  classDef meta fill:#f8f9fa,stroke:#868e96,color:#1a1a1a
+
+  class A,P0 input
+  class B,P1,P2,P3 ff
+  class C,P4 process
+  class D,P5,P6 output
+  class P7 loss
+  class IMG,PINN meta

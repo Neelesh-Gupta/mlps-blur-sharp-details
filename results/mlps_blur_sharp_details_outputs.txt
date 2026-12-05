@@ -1,0 +1,49 @@
+== part 1
+torch 2.13.0+cpu | numpy 2.3.3 | device=cpu
+
+== part 2
+FFT peaks at k = [1, 5, 10, 20] | amplitudes: ['1.000', '1.000', '1.000', '1.000']
+largest amplitude anywhere else: 6.9e-07
+
+== part 3
+k= 1: residual 0.025 at step 2000 | first below 0.1: step 40
+k= 5: residual 0.122 at step 2000 | first below 0.1: step 540
+k=10: residual 0.305 at step 2000 | first below 0.1: never (in 2000 steps)
+k=20: residual 0.728 at step 2000 | first below 0.1: never (in 2000 steps)
+
+== part 4
+sigma= 0 | off-diagonal 0.22 | lambda_k / lambda_1  k=2:1e-01  k=5:1e-02  k=10:5e-03  k=20:2e-03  k=40:4e-04  k=64:4e-04
+sigma= 1 | off-diagonal 0.16 | lambda_k / lambda_1  k=2:7e-01  k=5:7e-02  k=10:2e-02  k=20:4e-03  k=40:1e-03  k=64:1e-03
+sigma=10 | off-diagonal 0.31 | lambda_k / lambda_1  k=2:8e-01  k=5:9e-01  k=10:6e-01  k=20:3e-01  k=40:8e-02  k=64:6e-02
+sigma=50 | off-diagonal 0.43 | lambda_k / lambda_1  k=2:1e+00  k=5:1e+00  k=10:1e+00  k=20:1e+00  k=40:1e+00  k=64:1e+00
+
+== part 5
+4096 training pixels, 12288 held-out pixels
+     raw |  50049 params | train PSNR  20.4 dB | held-out PSNR  20.4 dB
+ sigma_1 |  82561 params | train PSNR  28.3 dB | held-out PSNR  26.1 dB
+sigma_10 |  82561 params | train PSNR  66.6 dB | held-out PSNR  25.4 dB
+sigma_50 |  82561 params | train PSNR  62.4 dB | held-out PSNR   9.3 dB
+
+== part 6
+relative error per band at step 500 (1.0 = band not learned at all)
+   model |    0-8 |   8-16 |  16-32 |    32+
+     raw |   0.10 |   0.78 |   0.90 |   0.91
+ sigma_1 |   0.02 |   0.22 |   0.55 |   0.83
+sigma_10 |   0.01 |   0.17 |   0.50 |   0.92
+sigma_50 |   0.38 |   0.83 |   1.25 |   4.73
+
+== part 7
+sigma   0.50 | train MSE 8.1e-02 | between-dots MSE 8.8e-02
+sigma   1.21 | train MSE 1.6e-04 | between-dots MSE 2.2e-02
+sigma   2.92 | train MSE 2.5e-06 | between-dots MSE 4.1e-03  <- best held-out
+sigma   7.07 | train MSE 4.0e-06 | between-dots MSE 2.1e-02
+sigma  17.10 | train MSE 7.3e-06 | between-dots MSE 2.5e-01
+sigma  41.35 | train MSE 5.1e-06 | between-dots MSE 6.1e-01
+sigma 100.00 | train MSE 4.2e-06 | between-dots MSE 6.9e-01
+
+== part 8
+        plain | rel L2 1.0e+00 | slow amp -0.00 (true 1.00) | fast amp  0.00 (true 0.10)
+      sigma 1 | rel L2 1.1e+00 | slow amp  0.23 (true 1.00) | fast amp  0.07 (true 0.10)
+     sigma 10 | rel L2 4.8e-03 | slow amp  1.00 (true 1.00) | fast amp  0.10 (true 0.10)
+     sigma 20 | rel L2 9.6e-01 | slow amp  0.04 (true 1.00) | fast amp  0.10 (true 0.10)
+multi {1, 20} | rel L2 2.1e-01 | slow amp  0.96 (true 1.00) | fast amp  0.10 (true 0.10)
